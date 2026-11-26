@@ -10,8 +10,8 @@
 Early anomaly detection on NASA C-MAPSS turbofan run-to-failure data, comparing classical
 process-monitoring methods with an LSTM autoencoder under one evaluation protocol for all models.
 No test-set information enters any choice (split, scaling, model settings, threshold or alarm
-rule). Part 2 will match the sensors that drove an alarm with aviation maintenance documentation
-to suggest possible causes and checks, with citations.
+rule). Part 2 will match the sensors that changed in an alarmed engine with aviation maintenance
+documentation to suggest possible causes and checks, with citations.
 
 **Main result (FD001, test set).** A Hotelling T² score on 2 principal components (chosen on
 validation, reported as *tuned*) alarmed on 25 of the 25 test engines that end near failure
@@ -208,8 +208,9 @@ their interpretation.
    cause was not tested.
 6. **Counting only alarms at RUL ≤ 125 shortened three median lead times.**
    *Measured:* median lead, any alarm after cycle 30 → only alarms at RUL ≤ 125: window PCA T²
-   57.5 → 45 (detection 20 → 19 of 25), LSTM autoencoder 45.2 → 36.8 (mean over seeds), rolling
-   T² 74 → 71. The other models were unchanged.
+   57.5 → 45 (detection 20 → 19 of 25), LSTM autoencoder 45.2 → 36.8 (mean over seeds;
+   detection 24, 22, 21 → 24, 21, 20 of 25), rolling T² 74 → 71. The other models were
+   unchanged.
    *Interpretation:* for these three models, part of the earlier lead came from alarms at
    RUL > 125; they also had the highest mid-life false-alarm rates (point 5).
 
@@ -235,13 +236,15 @@ The assistant takes the detector's output as input. Detector: the 2-component T�
 scaler, threshold and k (`src/detector.py`; rebuilding it must reproduce threshold 5.7303 and
 k = 3).
 
-1. **Deviation report.** For an alarmed engine, average the last 10 cycles up to the alarm, rank
-   sensors by their contribution to T² (contributions sum to the T² value), and report each
-   sensor's shift from the engine's own first 30 cycles, e.g. "T50 (LPT outlet temperature)
-   ↑ 3.4σ". Sensor descriptions from Table 2 are used so that queries contain the words of
-   maintenance documents rather than C-MAPSS mnemonics. Nc and NRc move in opposite directions
-   across engines near failure (`notebooks/02_features_analysis.ipynb`), which needs to be
-   checked in the reports.
+1. **Deviation report** (`src/deviation.py`). For an alarmed engine, compare the mean of the
+   last 10 cycles up to the alarm (never before cycle 31) with the engine's own first 30 cycles
+   and list the five largest shifts in healthy standard deviations, e.g. "T50 (total temperature
+   at LPT (low-pressure turbine) outlet) ↑ 1.0σ". The report lists what changed and does not name
+   a faulty component. On the validation engines (`notebooks/04_deviation_reports.ipynb`), 8 of
+   14 early alarms (RUL > 60) and 0 of 6 later ones were led by core speed (Nc or NRc); 12 of 14
+   sensors had moved in the near-failure direction in at least 18 of 20 engines, including T50 at
+   the LPT outlet in all 20, and core speed in 15 (Nc) and 14 (NRc). Retrieval queries use the
+   Table 2 description and handbook wording of each sensor (`src/sensors.py`).
 2. **Retrieval.** Index the FAA *Aviation Maintenance Technician Handbook – Powerplant*
    (FAA-H-8083-32B; turbine engine and maintenance chapters), chunked with page and section
    metadata. Hybrid retrieval: BM25 plus a small CPU embedding model, combined by reciprocal rank
@@ -260,12 +263,14 @@ k = 3).
      checked against it. Engine-level fault labels are not provided, so finer diagnostic
      correctness cannot be scored.
    - Alarms in mid-life: the detector had 1.33 (validation) and 1.39 (test) alarm events per 1000
-     mid-life cycles. Reports from these alarms are used to check the "evidence is insufficient"
-     output.
+     mid-life cycles. The validation case (unit 5, RUL 128) has a direction agreement of 0.93,
+     against 0.79–1.00 for the other 19 engines (`notebooks/04_deviation_reports.ipynb`), so it is
+     not used as a negative example; the "evidence is insufficient" output is tested with
+     constructed reports instead.
 
-   In FD001 every engine has the same fault mode, so deviation reports are expected to be
-   similar across engines; comparing causes would need a subset with more than one fault mode,
-   such as FD003.
+   In FD001 every engine has the same fault mode; on validation, the leading sensor of the report
+   differed between early and late alarms (item 1). Comparing causes would need a subset with
+   more than one fault mode, such as FD003.   
 
 ## Setup and reproduction
 
@@ -289,7 +294,7 @@ python -m pytest -q                     # unit tests
 ├── .devcontainer/        # Codespaces: Python 3.12, CPU torch, post-create checks
 ├── src/
 │   ├── config.py         # paths, sensors, healthy window, protocol and model settings
-│   ├── data.py           # download, parse, RUL labels
+│   ├── data.py           # download, parse, cycle-numbering check, RUL labels
 │   ├── split.py          # engine-level fit/val split
 │   ├── features.py       # healthy window, scaler on healthy fit engines
 │   ├── views.py          # cycle / flattened-window / rolling inputs (causal)
@@ -297,12 +302,16 @@ python -m pytest -q                     # unit tests
 │   ├── lstm_ae.py        # LSTM autoencoder with early stopping
 │   ├── evaluate.py       # threshold, k-consecutive alarms, detection, false alarms, AUROC
 │   ├── run_baselines.py  # runs every model on val or test
-│   └── detector.py       # saved 2-component T² detector for Part 2
-├── notebooks/            # EDA, feature diagnostics, component sweep
-├── scripts/smoke_test.py
-├── tests/                # unit tests (alarm logic and metrics, windows, models, split, features, detector)
+│   ├── detector.py       # saved 2-component T² detector for Part 2
+│   ├── sensors.py        # sensor descriptions (Table 2) and handbook terms
+│   └── deviation.py      # deviation report: shift from the engine's own first cycles
+├── notebooks/            # EDA, feature diagnostics, component sweep, deviation reports
+├── scripts/
+│   └── smoke_test.py     # environment check
+├── tests/                # unit tests (data, alarm logic and metrics, windows, models, split,
+│                         #   features, detector, sensors, deviation report)
 ├── results/              # split file and result tables
-└── docs/maintenance/     # documents for the RAG index (empty until Part 2)
+└── docs/maintenance/     # FAA handbook PDFs for the RAG index (downloaded manually, not committed)
 ```
 
 ## References
