@@ -245,7 +245,8 @@ k = 3).
 2. **Retrieval.** Index the FAA *Aviation Maintenance Technician Handbook – Powerplant*
    (FAA-H-8083-32B; turbine engine and maintenance chapters), chunked with page and section
    metadata. Hybrid retrieval: BM25 plus a small CPU embedding model, combined by reciprocal rank
-   fusion. The PDF is downloaded and checksum-verified by a script, not committed.
+   fusion. The PDFs (chapters 1, 2, 6, 8 and 10 of the 2023 edition) are downloaded manually
+   from faa.gov into `docs/maintenance/` and are not committed.
 3. **Generation.** An LLM (Groq API) returns structured output in which each proposed cause or
    check cites a retrieved chunk id. Citations not in the retrieved set are dropped; when
    retrieval finds no supporting passage, the output states that the evidence is insufficient.

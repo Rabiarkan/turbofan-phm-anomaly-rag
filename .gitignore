@@ -228,3 +228,5 @@ results/models/
 # docs
 docs/maintenance/*
 !docs/maintenance/.gitkeep
+
+scratch/* 
