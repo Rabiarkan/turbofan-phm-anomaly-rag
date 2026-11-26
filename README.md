@@ -4,7 +4,7 @@
 >
 > **Part 1 – Anomaly detection: complete.** Models, evaluation protocol and test results below.
 >
-> **Part 2 – RAG diagnosis assistant: in progress.** The detector is saved; deviation report,
+> **Part 2 – RAG diagnosis assistant: in progress.** Detector and deviation report done;
 > retrieval and generation are next. See [Roadmap](#roadmap).
 
 Early anomaly detection on NASA C-MAPSS turbofan run-to-failure data, comparing classical
@@ -270,7 +270,7 @@ k = 3).
 
    In FD001 every engine has the same fault mode; on validation, the leading sensor of the report
    differed between early and late alarms (item 1). Comparing causes would need a subset with
-   more than one fault mode, such as FD003.   
+   more than one fault mode, such as FD003.
 
 ## Setup and reproduction
 
@@ -294,7 +294,7 @@ python -m pytest -q                     # unit tests
 ├── .devcontainer/        # Codespaces: Python 3.12, CPU torch, post-create checks
 ├── src/
 │   ├── config.py         # paths, sensors, healthy window, protocol and model settings
-│   ├── data.py           # download, parse, cycle-numbering check, RUL labels
+│   ├── data.py           # download, parse, RUL labels
 │   ├── split.py          # engine-level fit/val split
 │   ├── features.py       # healthy window, scaler on healthy fit engines
 │   ├── views.py          # cycle / flattened-window / rolling inputs (causal)
@@ -308,7 +308,7 @@ python -m pytest -q                     # unit tests
 ├── notebooks/            # EDA, feature diagnostics, component sweep, deviation reports
 ├── scripts/
 │   └── smoke_test.py     # environment check
-├── tests/                # unit tests (data, alarm logic and metrics, windows, models, split,
+├── tests/                # unit tests (alarm logic and metrics, windows, models, split,
 │                         #   features, detector, sensors, deviation report)
 ├── results/              # split file and result tables
 └── docs/maintenance/     # FAA handbook PDFs for the RAG index (downloaded manually, not committed)
