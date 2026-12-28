@@ -1,9 +1,11 @@
 import pytest
 
 from src.docs import (
+    Chunk,
     is_label,
     is_noise,
     join_lines,
+    mend_page_breaks,
     pack,
     page_lines,
     split_sections,
@@ -19,6 +21,7 @@ def test_noise():
 
 def test_labels():
     assert is_label("Inner cone")
+    assert not is_label("• Dent")
     assert not is_label("failed. [Figure 2-49]")
     assert not is_label("1. Hydromechanical,")
     assert not is_label("After the decision has been made to remove an engine, the")
@@ -66,3 +69,14 @@ def test_pack_keeps_sentences_whole():
         "Seven eight.",
     ]
     assert pack("  ") == []
+
+
+def test_mend_keeps_a_short_remainder():
+    chunks = [
+        Chunk("1-1:0", "1-1", "A", "The engine must not"),
+        Chunk("1-2:0", "1-2", "A", "run hot. Do not exceed 1,200 °F."),
+    ]
+    assert [(c.id, c.text) for c in mend_page_breaks(chunks, set())] == [
+        ("1-1:0", "The engine must not run hot."),
+        ("1-2:0", "Do not exceed 1,200 °F."),
+    ]

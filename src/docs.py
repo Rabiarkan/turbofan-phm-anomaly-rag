@@ -51,6 +51,7 @@ def read_toc(path) -> dict[tuple[int, int], list[tuple[str, str]]]:
         base = min(len(r[0]) for r in rows)
         for indent, title, ch, pg in rows:
             level = min(2, round((len(indent) - base) / 6))  # levels sit 6-7 columns apart
+            title = " ".join(title.split())  # the TOC has double spaces ("Turbine  Engines")
             stack[level:] = [title]
             toc.setdefault((int(ch), int(pg)), []).append((title, " > ".join(stack)))
     return toc
@@ -63,6 +64,8 @@ def is_noise(line: str) -> bool:
 
 
 def is_label(line: str) -> bool:
+    if line.startswith("•"):  # short list items ("• Dent") are text
+        return False
     # figure labels: short, no sentence punctuation (checked after headings are taken out)
     return len(line) < 30 and not line.endswith(SENTENCE_END + (",", ";"))
 
@@ -139,7 +142,7 @@ def mend_page_breaks(chunks: list[Chunk], vocab: set[str]) -> list[Chunk]:
         head, *rest = SENTENCE.split(b.text, maxsplit=1)
         a.text = join_lines([a.text, head], vocab)
         b.text = rest[0] if rest else ""
-    kept = [c for c in chunks if len(c.text.split()) >= CHUNK_DROP_WORDS]
+    kept = [c for c in chunks if c.text]
     for c in kept:  # renumber ids per page after dropping emptied chunks
         c.id = f"{c.page}:{sum(k.page == c.page for k in kept[: kept.index(c)])}"
     return kept
@@ -169,11 +172,13 @@ def build() -> list[Chunk]:
     pages = list(read_pages())
     vocab = vocabulary(s for _, _, lines, _, _ in pages for s in lines)
 
-    chunks, section = [], None
+    chunks, section, found = [], None, set()
     for ch, p, lines, start, stop in pages:
         label = f"{ch}-{p}"
         keep = start is None
-        for path, part in split_sections(lines, toc.get((ch, p), []), None if start else section):
+        parts = split_sections(lines, toc.get((ch, p), []), None if start else section)
+        found.update(path for path, _ in parts[1:])
+        for path, part in parts:
             title = path.rsplit(" > ", 1)[-1] if path else ""
             keep = keep or bool(start and title.startswith(start))
             if stop and title.startswith(stop):
@@ -192,6 +197,17 @@ def build() -> list[Chunk]:
                     continue
                 n = sum(c.page == label for c in chunks)
                 chunks.append(Chunk(f"{label}:{n}", label, path, text))
+    # a heading missed on its page would put its text under the previous section
+    missed = [
+        f"{ch}-{p} {t}"
+        for ch, p, *_ in pages
+        for t, path in toc.get((ch, p), [])
+        if path not in found
+    ]
+    if missed:
+        raise ValueError(f"TOC headings not found on their page: {missed}")
+    # figure labels (1-59, 1-61); dropped before mending so no sentence text is lost
+    chunks = [c for c in chunks if len(c.text.split()) >= CHUNK_DROP_WORDS]
     return mend_page_breaks(chunks, vocab)
 
 
