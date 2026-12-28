@@ -6,6 +6,7 @@ pandas==3.0.6
 pyarrow==25.0.1
 scikit-learn==1.9.1
 matplotlib==3.11.2
+pypdf==7.1.1
 
 # dev
 python-dotenv==1.2.3

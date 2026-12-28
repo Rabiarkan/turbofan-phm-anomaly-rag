@@ -78,3 +78,25 @@ LSTM_BATCH = 64
 LSTM_MAX_EPOCHS = 1000  # raised from 300: cap was hit before early stopping (val-healthy loss only)
 LSTM_PATIENCE = 10  # early stopping on val-healthy reconstruction loss
 LSTM_SEEDS = (0, 1, 2)
+
+
+# FAA-H-8083-32B (2023).
+# file -> (chapter, first page, last page, first section, section to stop at)
+HANDBOOK_TOC = "02_amtp_toc.pdf"
+HANDBOOK_CHAPTERS = {
+    "03_amtp_ch1.pdf": (1, 36, 61, "Gas Turbine Engines", None),
+    "04_amtp_ch2.pdf": (2, 33, 41, "Turbine Engine Fuel System", "Engine Fuel System Components"),
+    "08_amtp_ch6.pdf": (6, 38, 40, "Turbine Engine Cooling", None),
+    "10_amtp_ch8.pdf": (
+        8,
+        2,
+        3,
+        "Turbine Engine Condition Monitoring Programs",
+        "General Procedures for Engine Removal",
+    ),
+    "12_amtp_ch10_0.pdf": (10, 44, 65, "Turbine Engine Maintenance", None),
+}
+CHUNK_MAX_WORDS = 150
+CHUNK_MIN_WORDS = 30  # shorter tails are folded into the previous chunk
+CHUNK_DROP_WORDS = 10  # shorter chunks are figure labels (1-59:0, 1-61:0); set from inspection
+CHUNKS = DATA_PROCESSED / "handbook_chunks.jsonl"
