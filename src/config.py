@@ -100,3 +100,6 @@ CHUNK_MAX_WORDS = 150
 CHUNK_MIN_WORDS = 30  # shorter tails are folded into the previous chunk
 CHUNK_DROP_WORDS = 10  # shorter chunks are figure labels (1-59:0, 1-61:0); set from inspection
 CHUNKS = DATA_PROCESSED / "handbook_chunks.jsonl"
+
+QUERIES = ROOT / "data" / "handbook_queries.csv"  # labelled, committed
+RETRIEVAL_K = (1, 3, 5, 10)
