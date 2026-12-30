@@ -1,0 +1,34 @@
+id,kind,query,pages,note
+q01,question,What reduces compressor efficiency over time and raises exhaust temperature?,10-45,
+q02,question,How is a gradual change in engine performance detected from recorded engine parameters?,8-2,
+q03,question,Which factors have the largest effect on gas turbine thermal efficiency?,1-59,
+q04,question,How should carbon deposits be removed from fuel nozzles?,10-50,
+q05,question,Which indications point to turbine damage and how is it confirmed?,10-60 10-61,troubleshooting table; columns are out of order in the text
+q06,question,Which adjustments are allowed on a turbine fuel control in the field?,2-40 2-41,
+q07,question,What do N1 and N2 show on a two-spool engine?,10-55,
+q08,question,How is the hot section of a turbine engine cooled?,1-44 1-48 6-38,
+q09,question,How does a hydromechanical fuel control use compressor pressure to meter fuel?,2-34 2-35,
+q10,question,What damage is looked for when inspecting turbine blades?,10-50 10-51 10-52,
+q11,question,Why is exhaust temperature measured instead of turbine inlet temperature?,10-54 10-55,
+q12,question,How does exhaust gas temperature affect turbine life and engine efficiency?,1-59 10-59,
+q13,question,How does a FADEC system control fuel flow?,2-33 2-36 2-37 2-38 2-39,
+q14,question,Which fuel control error can cause a compressor stall?,2-33,
+q15,question,What should be suspected when fine cracks are found on first-stage turbine blade leading edges?,10-50 10-51,
+q16,question,What can localized overheating marks on the exhaust cone point to?,10-54,
+q17,question,Which operating problems lead to removing a turbine engine?,8-2 8-3,
+q18,question,How do outside air temperature and altitude change the thrust of a turbine engine?,1-59 10-58,
+q19,question,What is the oil change interval for a turbofan engine?,,not covered in the indexed pages; for abstain
+s01,sensor,T24,1-36 1-42,low-pressure compressor (spool)
+s02,sensor,T30,1-36 1-42 1-43,high-pressure compressor; diffuser takes compressor discharge air
+s03,sensor,T50,10-54 10-55,exhaust/turbine outlet temperature
+s04,sensor,P30,1-37 1-43 2-33 2-34 2-35 2-36,compressor discharge pressure (P3)
+s05,sensor,Nf,1-36 1-42 2-36 10-55,low-pressure (fan) spool speed
+s06,sensor,Nc,1-36 1-42 2-36 2-41 10-55,high-pressure (core) spool speed
+s07,sensor,Ps30,1-37 1-43 2-33 2-34 2-35 2-36,compressor discharge pressure (P3)
+s08,sensor,phi,2-34 2-35,Wf/P3 ratio
+s09,sensor,NRf,1-36 1-42 2-36 10-55,same pages as Nf
+s10,sensor,NRc,1-36 1-42 2-36 2-41 10-55,same pages as Nc; 2-41 corrects N2 for temperature
+s11,sensor,BPR,1-36 1-56,
+s12,sensor,htBleed,1-38,compressor bleed air
+s13,sensor,W31,1-48 6-38,bleed cooling air
+s14,sensor,W32,1-48 6-38,bleed cooling air
